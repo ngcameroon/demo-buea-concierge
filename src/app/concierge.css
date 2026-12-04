@@ -1,0 +1,476 @@
+:host {
+  display: block;
+  height: 100%;
+}
+
+.page {
+  height: 100%;
+  padding: 24px;
+  display: grid;
+  place-items: center;
+  position: relative;
+}
+
+.app {
+  width: min(880px, 100%);
+  height: min(860px, 100%);
+  display: flex;
+  flex-direction: column;
+  background: var(--white);
+  border: 2px solid var(--ink);
+  border-radius: 28px;
+  overflow: hidden;
+}
+
+/* ---------------------------------------------------------------- header */
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 24px;
+  border-bottom: 2px solid var(--ink);
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.logo {
+  position: relative;
+  display: inline-block;
+  line-height: 0;
+}
+
+.logo img {
+  width: 140px;
+  height: auto;
+}
+
+/* "Buea" sits in the logo's empty pill, as in the DevFest 2026 template. */
+.logo .city {
+  position: absolute;
+  left: 17.9%;
+  width: 66%;
+  top: 63.5%;
+  height: 32%;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  line-height: 1;
+}
+
+h1 {
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.2;
+}
+
+.sub {
+  margin: 2px 0 0;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.top-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pill {
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  padding: 3px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.state {
+  font-family: var(--mono);
+  font-weight: 400;
+  text-transform: lowercase;
+  background: var(--canvas);
+}
+
+.state[data-status='thinking'] {
+  background: var(--pastel-yellow);
+}
+
+.state[data-status='streaming'] {
+  background: var(--pastel-blue);
+}
+
+.state[data-status='done'] {
+  background: var(--pastel-green);
+}
+
+.state[data-status='error'] {
+  background: var(--pastel-pink);
+}
+
+.mode.mock {
+  background: var(--pastel-yellow);
+}
+
+.mode.live {
+  background: var(--pastel-green);
+}
+
+.ghost {
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: var(--white);
+  padding: 3px 12px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.ghost:hover {
+  background: var(--canvas);
+}
+
+/* ------------------------------------------------------------------- log */
+
+.log {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.welcome {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin: auto 0;
+  padding: 24px;
+  border: 2px solid var(--ink);
+  border-radius: 24px;
+  background: var(--pastel-blue);
+}
+
+.welcome img {
+  flex: none;
+}
+
+.hello {
+  margin: 0 0 4px;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.bubble {
+  margin: 0;
+  max-width: 80%;
+  border: 1.5px solid var(--ink);
+  border-radius: 20px;
+  padding: 10px 16px;
+}
+
+.bubble.me {
+  align-self: flex-end;
+  background: var(--pastel-blue);
+  border-bottom-right-radius: 6px;
+}
+
+.bubble.bot {
+  align-self: flex-start;
+  background: var(--white);
+  border-bottom-left-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.answer {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.cursor {
+  display: inline-block;
+  width: 8px;
+  height: 1.1em;
+  margin-left: 2px;
+  vertical-align: text-bottom;
+  background: var(--ink);
+  animation: blink 1s steps(1) infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.thinking {
+  display: inline-flex;
+  gap: 6px;
+  padding: 6px 0;
+}
+
+.thinking i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--blue);
+  animation: bounce 1.2s ease-in-out infinite;
+}
+
+.thinking i:nth-child(2) {
+  background: var(--green);
+  animation-delay: 0.15s;
+}
+
+.thinking i:nth-child(3) {
+  background: var(--yellow);
+  animation-delay: 0.3s;
+}
+
+@keyframes bounce {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+  }
+  30% {
+    transform: translateY(-6px);
+  }
+}
+
+/* -------------------------------------------------------- ticket card (⑦) */
+
+.ticket {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 16px;
+  min-width: 300px;
+  max-width: 560px;
+  padding: 12px 16px 12px 20px;
+  border: 1.5px solid var(--ink);
+  border-radius: 16px;
+  border-left-width: 8px;
+  border-left-color: var(--green);
+  background: var(--white);
+}
+
+.ticket[data-tone='low'] {
+  border-left-color: var(--yellow);
+}
+
+.ticket[data-tone='full'] {
+  border-left-color: var(--red);
+}
+
+.ticket-label {
+  grid-column: 1 / -1;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.ticket-title {
+  font-weight: 700;
+  font-size: 17px;
+}
+
+.ticket-seats {
+  grid-row: span 2;
+  align-self: center;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--green);
+}
+
+.ticket[data-tone='low'] .ticket-seats {
+  color: #b06000;
+}
+
+.ticket[data-tone='full'] .ticket-seats {
+  color: var(--red);
+}
+
+.ticket-where {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* ---------------------------------------------------------------- booking */
+
+.ticket-book {
+  grid-column: 1 / -1;
+  margin-top: 8px;
+}
+
+.ticket-book:empty {
+  display: none;
+}
+
+.book {
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--pastel-green);
+  padding: 6px 18px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.book:hover {
+  background: var(--green);
+  color: var(--white);
+}
+
+.book-form {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.book-form input {
+  flex: 1 1 160px;
+  padding: 6px 14px;
+}
+
+.book-form .primary {
+  padding: 6px 18px;
+}
+
+.booked {
+  margin: 0;
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: var(--pastel-green);
+}
+
+.booked code {
+  font-family: var(--mono);
+  font-weight: 700;
+}
+
+.book-error {
+  margin: 6px 0 0;
+  color: var(--red);
+  font-size: 14px;
+}
+
+/* ----------------------------------------------------------------- error */
+
+.error {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.error-title {
+  margin: 0;
+  font-weight: 700;
+}
+
+.error p {
+  margin: 0;
+}
+
+/* -------------------------------------------------------------- composer */
+
+.composer {
+  border-top: 2px solid var(--ink);
+  padding: 14px 24px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.chips {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.chip {
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: var(--pastel-yellow);
+  padding: 4px 14px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.chip:hover {
+  background: var(--yellow);
+}
+
+form {
+  display: flex;
+  gap: 10px;
+}
+
+input {
+  flex: 1;
+  min-width: 0;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  padding: 10px 18px;
+  background: var(--white);
+}
+
+input:focus-visible,
+button:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.primary {
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--white);
+  padding: 8px 22px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.primary:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.muted {
+  color: var(--muted);
+  margin: 0;
+}
+
+.small {
+  font-size: 13px;
+}
+
+.gdg {
+  position: absolute;
+  right: 28px;
+  bottom: 20px;
+  width: 150px;
+  height: auto;
+}
+
+@media (max-width: 1240px) {
+  .gdg {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cursor,
+  .thinking i {
+    animation: none;
+  }
+}

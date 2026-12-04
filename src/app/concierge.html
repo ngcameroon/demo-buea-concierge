@@ -1,0 +1,178 @@
+<div class="page">
+  <section class="app" aria-labelledby="title">
+    <header class="top">
+      <div class="brand">
+        <span class="logo" aria-label="DevFest Buea 2026">
+          <img src="devfest.png" alt="" width="140" height="44" />
+          <span class="city">Buea</span>
+        </span>
+        <div>
+          <h1 id="title">Smart DevFest Concierge</h1>
+          <p class="sub">Talks, speakers, breaks and seats · 2 days</p>
+        </div>
+      </div>
+
+      <div class="top-right">
+        <span class="pill state" [attr.data-status]="status()">{{ status() }}</span>
+        @if (server.hasValue()) {
+          @if (server.value().mock) {
+            <span class="pill mode mock" title="GEMINI_API_KEY is empty in .env, or MOCK_AI=1"
+              >Mock mode</span
+            >
+          } @else {
+            <span class="pill mode live">Live: Gemini</span>
+          }
+        }
+        @if (history().length) {
+          <button type="button" class="ghost" (click)="newChat()">New chat</button>
+        }
+      </div>
+    </header>
+
+    <div class="log" #log role="log" aria-live="polite">
+      @if (history().length === 0) {
+        <div class="welcome">
+          <img src="mascot-greeting.png" alt="" width="132" height="132" />
+          <div>
+            <p class="hello">Hi! I'm your DevFest Buea concierge.</p>
+            <p class="muted">
+              Ask me what's on, who is speaking and when, or how many seats are left.
+            </p>
+          </div>
+        </div>
+      }
+
+      @for (turn of history(); track turn.q.id; let last = $last) {
+        <p class="bubble me">{{ turn.q.text }}</p>
+
+        <div class="bubble bot">
+          @if (last) {
+            @if (reply.error(); as error) {
+              <div class="error" role="alert">
+                <img src="mascot-error.png" alt="" width="56" height="56" />
+                <div>
+                  <p class="error-title">The concierge couldn't answer.</p>
+                  <p class="muted small">
+                    @if (server.hasValue() && !server.value().mock) {
+                      Check GEMINI_API_KEY in .env and the Wi-Fi, or set MOCK_AI=1 and restart.
+                    } @else {
+                      Is the server still running?
+                    }
+                  </p>
+                </div>
+                <!-- ③ reload(): retry the same question, no manual flags -->
+                <button type="button" class="primary" (click)="reply.reload()">Try again</button>
+              </div>
+            } @else if (status() === 'thinking') {
+              <span class="thinking" aria-label="Thinking"><i></i><i></i><i></i></span>
+            } @else {
+              <ng-container
+                *ngTemplateOutlet="answerTpl; context: { $implicit: live(), live: true }"
+              />
+            }
+          } @else {
+            @if (answers()[turn.q.id]; as a) {
+              <ng-container *ngTemplateOutlet="answerTpl; context: { $implicit: a, live: false }" />
+            } @else {
+              <span class="muted small">No answer.</span>
+            }
+          }
+        </div>
+      }
+    </div>
+
+    <footer class="composer">
+      <div class="chips">
+        @for (s of suggestions; track s) {
+          <button type="button" class="chip" (click)="ask(s)">{{ s }}</button>
+        }
+      </div>
+      <form (submit)="$event.preventDefault(); ask()">
+        <input
+          type="text"
+          [value]="draft()"
+          (input)="onInput($event)"
+          maxlength="500"
+          placeholder="Ask about talks, speakers, breaks or seats…"
+          aria-label="Your question"
+          autocomplete="off"
+        />
+        <button type="submit" class="primary" [disabled]="!draft().trim()">Ask</button>
+      </form>
+    </footer>
+  </section>
+
+  <img class="gdg" src="gdg.png" alt="Google Developer Groups" width="150" height="43" />
+</div>
+
+<ng-template #answerTpl let-a let-isLive="live">
+  @for (t of a.tickets; track $index) {
+    @let booked = bookings()[t.session];
+    @let seats = booked ? booked.seatsLeft : t.seatsLeft;
+    <!-- ⑦ The tool's JSON, rendered as a card -->
+    <div class="ticket" [attr.data-tone]="seats === 0 ? 'full' : seats < 15 ? 'low' : 'ok'">
+      <span class="ticket-label">checkTicketAvailability</span>
+      <span class="ticket-title">{{ t.session }}</span>
+      <span class="ticket-seats">
+        @if (seats === 0) {
+          Full
+        } @else {
+          {{ seats }} seats left
+        }
+      </span>
+      <span class="ticket-where">
+        @if (t.speaker) {
+          {{ t.speaker }} ·
+        }
+        {{ t.time }}</span
+      >
+
+      <!-- Booking: the AI suggests, the attendee confirms -->
+      <div class="ticket-book">
+        @if (booked) {
+          <p class="booked" role="status">
+            ✓ Booked for <strong>{{ booked.name }}</strong> · code <code>{{ booked.code }}</code>
+          </p>
+        } @else if (t.seatsLeft > 0) {
+          @if (bookingFor() === t.session) {
+            <form class="book-form" (submit)="$event.preventDefault(); confirmBooking(t)">
+              <input
+                type="text"
+                [value]="attendeeName()"
+                (input)="onNameInput($event)"
+                maxlength="60"
+                placeholder="Your name"
+                aria-label="Your name for the booking"
+                autocomplete="name"
+              />
+              <button
+                type="submit"
+                class="primary"
+                [disabled]="attendeeName().trim().length < 2 || bookingBusy()"
+              >
+                {{ bookingBusy() ? 'Booking…' : 'Confirm' }}
+              </button>
+              <button type="button" class="ghost" (click)="bookingFor.set(null)">Cancel</button>
+            </form>
+            @if (bookingError()) {
+              <p class="book-error" role="alert">{{ bookingError() }}</p>
+            }
+          } @else {
+            <button type="button" class="book" (click)="startBooking(t)">Book my seat</button>
+          }
+        }
+      </div>
+    </div>
+  }
+  @if (a.text) {
+    <p class="answer">
+      {{ a.text }}
+      @if (isLive && !a.done) {
+        <span class="cursor" aria-hidden="true"></span>
+      }
+    </p>
+  }
+  @if (!isLive && !a.done) {
+    <span class="muted small">Stopped: a new question was asked.</span>
+  }
+</ng-template>

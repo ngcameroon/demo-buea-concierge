@@ -1,0 +1,41 @@
+/* DevFest 2026 look: off-white canvas, ink outlines, Google colours and pastels. */
+:root {
+  --ink: #1e1e1e;
+  --muted: #5b5853;
+  --canvas: #f1f0ee;
+  --white: #fff;
+  --blue: #4285f4;
+  --green: #34a853;
+  --yellow: #f9ab00;
+  --red: #ea4335;
+  --pastel-blue: #c3ecf6;
+  --pastel-green: #ccf6c5;
+  --pastel-yellow: #ffe7a5;
+  --pastel-pink: #f8d8d8;
+  --font: 'Google Sans Flex', 'Google Sans', 'Segoe UI', system-ui, sans-serif;
+  --mono: 'Roboto Mono', Consolas, ui-monospace, monospace;
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font);
+  line-height: 1.5;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
